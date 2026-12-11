@@ -1,15 +1,16 @@
 import { Header } from "@/components/header"
 import { HeroSection } from "@/components/hero-section"
-import { ProjectsGrid } from "@/components/projects-grid"
-import { LabNotes } from "@/components/lab-notes"
-import { Workbench } from "@/components/workbench"
+import { CredibilityStrip } from "@/components/credibility-strip"
+import { CaseStudies } from "@/components/case-studies"
+import { Services } from "@/components/services"
+import { ArchitectureNotes } from "@/components/architecture-notes"
+import { BookingSection } from "@/components/booking-section"
 import { Footer } from "@/components/footer"
-import { CursorGlow } from "@/components/cursor-glow"
 import { generateWebsiteStructuredData, generatePersonStructuredData } from "@/lib/structured-data"
+import { siteConfig } from "@/lib/site-config"
 
 export default function Home() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://eindev.ir'
-  const websiteStructuredData = generateWebsiteStructuredData(baseUrl)
+  const websiteStructuredData = generateWebsiteStructuredData(siteConfig.url)
   const personStructuredData = generatePersonStructuredData()
 
   return (
@@ -22,17 +23,16 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personStructuredData) }}
       />
-      <main className="relative min-h-screen overflow-hidden scanlines">
-        <CursorGlow />
-        <div className="relative z-10">
-          <Header />
-          <HeroSection />
-          <ProjectsGrid />
-          <LabNotes />
-          <Workbench />
-          <Footer />
-        </div>
+      <Header />
+      <main>
+        <HeroSection />
+        <CredibilityStrip />
+        <CaseStudies />
+        <Services />
+        <ArchitectureNotes />
+        <BookingSection />
       </main>
+      <Footer />
     </>
   )
 }

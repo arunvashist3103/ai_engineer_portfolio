@@ -1,86 +1,41 @@
-import type { BlogPost } from './blog-data'
+import type { BlogPost } from "./blog-data"
+import { siteConfig } from "./site-config"
 
 export function generateBlogPostStructuredData(post: BlogPost, url: string) {
   return {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
     headline: post.title,
     description: post.excerpt,
-    image: `${url}/og-images/${post.slug}.png`,
     datePublished: new Date(post.date).toISOString(),
     dateModified: new Date(post.date).toISOString(),
-    author: {
-      '@type': 'Person',
-      name: post.author.name,
-      url: 'https://github.com/ehsanghaffar',
-    },
-    publisher: {
-      '@type': 'Person',
-      name: 'Ehsan Ghaffar',
-      url: 'https://eindev.ir',
-    },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': `${url}/blog/${post.slug}`,
-    },
+    author: { "@type": "Person", name: post.author.name, url },
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${url}/blog/${post.slug}` },
     articleSection: post.category,
-    keywords: post.tags.join(', '),
+    keywords: post.tags.join(", "),
     timeRequired: post.readTime,
   }
 }
 
 export function generateWebsiteStructuredData(url: string) {
   return {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'EINCODE',
-    description: "A digital workshop where code meets curiosity. Experiments, prototypes, and open-source artifacts by Ehsan Ghaffar.",
-    url: url,
-    author: {
-      '@type': 'Person',
-      name: 'Ehsan Ghaffar',
-      url: 'https://github.com/ehsanghaffar',
-    },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${url}/blog?search={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: siteConfig.name,
+    description: siteConfig.description,
+    url,
   }
 }
 
 export function generatePersonStructuredData() {
   return {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: 'Ehsan Ghaffar',
-    url: 'https://eindev.ir',
-    image: 'https://eindev.ir/developer-portrait.png',
-    sameAs: [
-      'https://github.com/ehsanghaffar',
-      'https://twitter.com/ehsanghaffar',
-      'https://linkedin.com/in/ehsanghaffar',
-    ],
-    jobTitle: 'Software Engineer',
-    worksFor: {
-      '@type': 'Organization',
-      name: 'EINCODE',
-    },
-  }
-}
-
-export function generateBreadcrumbStructuredData(items: Array<{ name: string; url: string }>) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: item.url,
-    })),
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: siteConfig.name,
+    url: siteConfig.url,
+    jobTitle: siteConfig.role,
+    email: siteConfig.email,
+    sameAs: [siteConfig.social.github, siteConfig.social.linkedin],
+    knowsAbout: ["Retrieval-Augmented Generation", "LangGraph", "FastAPI", "PostgreSQL", "LLM Evaluation"],
   }
 }

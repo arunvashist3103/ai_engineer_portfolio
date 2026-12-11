@@ -1,42 +1,18 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { usePathname } from "next/navigation"
-import { cn } from "@/lib/utils"
-import { Github, Twitter, Linkedin } from "lucide-react"
-import { ThemeToggle } from "./theme-toggle"
-import { ThemeChanger } from "./theme-changer"
 import Link from "next/link"
-
-const navItems = [
-  { label: "Home", href: "/" },
-  { label: "Projects", href: "/projects" },
-  // { label: "Notes", href: "/notes" },/
-  { label: "Workbench", href: "/workbench" },
-  { label: "Blog", href: "/blog" },
-]
-
-const socialLinks = [
-  { label: "GitHub", href: "https://github.com/ehsanghaffar", icon: Github },
-  { label: "Twitter", href: "https://twitter.com/ehsanghaffar", icon: Twitter },
-  { label: "LinkedIn", href: "https://linkedin.com/in/ehsanghaffar", icon: Linkedin },
-]
+import { Calendar } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { navLinks, siteConfig } from "@/lib/site-config"
 
 export function Header() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
-  const pathname = usePathname()
-
-  const isActive = (href: string) => {
-    if (href === "/") return pathname === "/"
-    return pathname.startsWith(href)
-  }
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
-    }
+    const handleScroll = () => setIsScrolled(window.scrollY > 20)
+    handleScroll()
     window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
@@ -44,183 +20,91 @@ export function Header() {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
-        isScrolled ? "border-b border-border/50 bg-background/80 backdrop-blur-xl shadow-sm" : "bg-transparent",
+        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+        isScrolled || isMobileMenuOpen
+          ? "border-b border-border/60 bg-background/85 backdrop-blur-xl"
+          : "border-b border-transparent bg-transparent",
       )}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4">
-        <nav className="flex items-center justify-between">
-          <Link href="/" className="group flex items-center gap-3">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-primary/50 bg-primary/10 font-mono text-sm text-primary transition-all duration-400 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-105 group-hover:shadow-lg group-hover:shadow-primary/25">
-              <span className="glitch">{"⚡"}</span>
-            </div>
-            <span className="font-mono text-sm tracking-tight">
-              EIN
-              <span className="bg-gradient-to-l from-primary/50 to-accent bg-clip-text text-transparent font-semibold">
-                CODE
-              </span>
-            </span>
-          </Link>
+      <nav aria-label="Primary" className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-4 sm:px-6">
+        <Link href="/" className="flex min-w-0 items-center gap-3">
+          <span className="truncate font-semibold tracking-tight">{siteConfig.name}</span>
+          <span className="hidden rounded-md border border-border bg-secondary/60 px-2 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline">
+            {siteConfig.tagline}
+          </span>
+        </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden items-center gap-1 md:flex">
-            {navItems.map((item, index) => (
+        <ul className="hidden items-center gap-1 md:flex">
+          {navLinks.map((item) => (
+            <li key={item.href}>
               <Link
-                key={item.label}
                 href={item.href}
-                className={cn(
-                  "relative px-4 py-2.5 font-mono text-xs uppercase tracking-widest transition-all duration-300 rounded-lg",
-                  isActive(item.href)
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/50",
-                  hoveredIndex === index && !isActive(item.href) && "text-foreground",
-                )}
-                onMouseEnter={() => setHoveredIndex(index)}
-                onMouseLeave={() => setHoveredIndex(null)}
+                className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
               >
-                <span
-                  className={cn(
-                    "absolute left-1.5 text-primary transition-all duration-200",
-                    isActive(item.href)
-                      ? "opacity-100 translate-x-0"
-                      : hoveredIndex === index
-                        ? "opacity-100 translate-x-0"
-                        : "opacity-0 -translate-x-2",
-                  )}
-                >
-                  {">"}
-                </span>
-                <span
-                  className={cn(
-                    "transition-transform duration-200",
-                    (hoveredIndex === index || isActive(item.href)) && "translate-x-2",
-                  )}
-                >
-                  {item.label}
-                </span>
-                <span
-                  className={cn(
-                    "absolute bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary rounded-full transition-all duration-300",
-                    isActive(item.href) ? "w-6" : hoveredIndex === index ? "w-6" : "w-0",
-                  )}
-                />
-              </Link>
-            ))}
-            <div className="ml-2 flex items-center gap-1">
-              <ThemeChanger />
-              <ThemeToggle />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="hidden items-center gap-1 sm:flex">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={link.label}
-                  className="group relative flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-all duration-300 hover:text-primary hover:bg-primary/10"
-                >
-                  <link.icon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
-                  <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-card border border-border px-2.5 py-1 font-mono text-[10px] text-muted-foreground opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:-bottom-9 pointer-events-none shadow-lg">
-                    {link.label}
-                  </span>
-                </a>
-              ))}
-            </div>
-
-            <div className="hidden h-5 w-px bg-border sm:block" />
-
-            <div className="hidden items-center gap-2.5 font-mono text-xs text-muted-foreground sm:flex px-3 py-1.5 rounded-full bg-secondary/50 border border-border/50">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-              </span>
-              <span>status: building</span>
-            </div>
-
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card/50 md:hidden transition-colors hover:bg-secondary"
-              aria-label="Toggle menu"
-            >
-              <div className="flex flex-col gap-1.5 w-5">
-                <span
-                  className={cn(
-                    "h-0.5 bg-foreground transition-all duration-300 origin-center",
-                    isMobileMenuOpen ? "w-5 translate-y-2 rotate-45" : "w-5",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "h-0.5 w-3.5 bg-foreground transition-all duration-300",
-                    isMobileMenuOpen && "opacity-0 translate-x-2",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "h-0.5 bg-foreground transition-all duration-300 origin-center",
-                    isMobileMenuOpen ? "w-5 -translate-y-2 -rotate-45" : "w-5",
-                  )}
-                />
-              </div>
-            </button>
-          </div>
-        </nav>
-
-        {/* Mobile Menu */}
-        <div
-          className={cn(
-            " transition-all duration-400 md:hidden bg-background",
-            isMobileMenuOpen ? "max-h-96 opacity-100 pt-4" : "max-h-0 opacity-0",
-          )}
-        >
-          <div className="flex flex-col gap-1 border-t border-border/50 pt-4">
-            {navItems.map((item, index) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 rounded-lg px-4 py-3.5 font-mono text-sm uppercase tracking-widest text-muted-foreground transition-all duration-200 active:bg-secondary hover:text-foreground hover:bg-secondary/50"
-                style={{ animationDelay: `${index * 50}ms` }}
-              >
-                <span className="text-primary">{">"}</span>
                 {item.label}
               </Link>
-            ))}
+            </li>
+          ))}
+        </ul>
 
-            <div className="mt-4 flex items-center gap-2 border-t border-border/50 pt-4 px-4">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={link.label}
-                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-border/50 text-muted-foreground transition-colors active:bg-secondary hover:border-primary/50 hover:text-primary hover:bg-primary/10"
-                >
-                  <link.icon className="h-4 w-4" />
-                </a>
-              ))}
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border/50">
-                <ThemeChanger />
-              </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border/50">
-                <ThemeToggle />
-              </div>
-            </div>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/#book"
+            className="hidden items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:inline-flex"
+          >
+            <Calendar className="h-4 w-4" aria-hidden="true" />
+            Book a 15-Min Call
+          </Link>
 
-            <div className="mt-3 flex items-center gap-2.5 px-4 py-3 font-mono text-xs text-muted-foreground bg-secondary/30 rounded-lg mx-4 mb-2">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-              </span>
-              <span>status: building</span>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((open) => !open)}
+            className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-card/60 transition-colors hover:bg-secondary md:hidden"
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-menu"
+          >
+            <span className="flex w-5 flex-col gap-1.5">
+              <span
+                className={cn(
+                  "h-0.5 w-5 bg-foreground transition-transform duration-300",
+                  isMobileMenuOpen && "translate-y-2 rotate-45",
+                )}
+              />
+              <span className={cn("h-0.5 w-5 bg-foreground transition-opacity", isMobileMenuOpen && "opacity-0")} />
+              <span
+                className={cn(
+                  "h-0.5 w-5 bg-foreground transition-transform duration-300",
+                  isMobileMenuOpen && "-translate-y-2 -rotate-45",
+                )}
+              />
+            </span>
+          </button>
         </div>
+      </nav>
+
+      <div id="mobile-menu" className={cn("border-t border-border/60 px-4 pb-4 md:hidden", !isMobileMenuOpen && "hidden")}>
+        <ul className="flex flex-col gap-1 pt-3">
+          {navLinks.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block rounded-md px-3 py-3 text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link
+          href="/#book"
+          onClick={() => setIsMobileMenuOpen(false)}
+          className="mt-3 flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-medium text-primary-foreground"
+        >
+          <Calendar className="h-4 w-4" aria-hidden="true" />
+          Book a 15-Min Call
+        </Link>
       </div>
     </header>
   )
